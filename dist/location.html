@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f9f5">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="장소를 묻는 두 한국수어 문장을 보고, 내 카메라로 연습해요.">
+  <title>문장 연습 · 손으로 말하기</title>
+  <link rel="stylesheet" href="./location.css">
+</head>
+<body>
+  <a href="#practice" class="skip">연습으로 바로 가기</a>
+  <header class="mast">
+    <span class="name">손으로 말하기</span>
+    <a href="./index.html">지숫자 연습</a>
+  </header>
+  <main id="practice">
+    <h1>문장 연습</h1>
+    <div class="layout">
+      <section aria-labelledby="reference-title" class="reference">
+        <h2 id="reference-title">시범 영상</h2>
+        <ul class="examples">
+          <li data-demo="toilet">
+            <h3>화장실이 어디예요?</h3>
+            <p>첫 문장은 질문, 두 번째 문장은 길을 알려주는 대답이에요.</p>
+            <button type="button" class="demo-play" data-src="https://ksldict.korean.go.kr/kslserv/signFile/video/exmp/202312/QY1qeUpNJednc5m1.mp4" aria-controls="toilet-demo">시범 보기 · 0.5배속</button>
+            <video id="toilet-demo" class="demo-video" playsinline muted preload="none" aria-label="화장실 위치를 묻고 답하는 한국수어 용례" hidden></video>
+            <p class="video-message" role="status" hidden></p>
+            <small class="credit">출처 <a href="https://ksldict.korean.go.kr/kslserv/sign/signWord.do?signWordId=1548" target="_blank" rel="noopener noreferrer">국립국어원 한국수어누리사전 · 화장실1 용례 1</a> · <a href="https://www.kogl.or.kr/info/licenseType4.do" target="_blank" rel="noopener noreferrer">공공누리 제4유형</a></small>
+          </li>
+          <li>
+            <h3>안내소가 어디예요?</h3>
+            <p>공개 시범 영상은 아직 준비 중이에요. 카메라로 이 문장을 연습할 수 있어요.</p>
+          </li>
+        </ul>
+      </section>
+      <section class="practice" aria-labelledby="camera-title">
+        <h2 id="camera-title">내 카메라</h2>
+        <div class="view" id="view">
+          <video id="live-video" playsinline autoplay muted hidden aria-label="전면 카메라"></video>
+          <canvas id="live-overlay" aria-hidden="true" hidden></canvas>
+          <div class="frame-guide" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <span id="landmark-status" class="sr-only" hidden></span>
+          <button id="camera-button" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3z"/></svg>
+            <span>카메라 켜기</span>
+          </button>
+        </div>
+        <div class="result" aria-live="polite" aria-atomic="true">
+          <h3>인식 결과</h3>
+          <output id="live-prediction" data-label="">아직 인식한 문장이 없어요.</output>
+        </div>
+        <p id="live-status" role="status">양손과 어깨가 보이게 서서, 질문이 끝나면 손을 내려주세요.</p>
+        <p class="scope">AI Hub의 두 장소 질문을 학습한 모델이에요. 같은 뜻을 다르게 표현하면 결과가 달라질 수 있어요.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="./location-practice.mjs"></script>
+</body>
+</html>

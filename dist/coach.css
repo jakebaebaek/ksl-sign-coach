@@ -1,0 +1,57 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; --ink: #17372f; --muted: #4d6359; --green: #165843; --rule: #d9dfd5; }
+body { margin: 0; color: var(--ink); background: #f4f2e9; font: 16px/1.5 system-ui, sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+main { width: min(100%, 960px); margin: auto; padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+header { margin-bottom: 20px; }
+.brand { margin: 0 0 14px; color: var(--green); font-weight: 760; }
+.brand span { margin-left: .5rem; padding-left: .65rem; border-left: 1px solid #a7b6a9; color: var(--muted); font-size: .875rem; font-weight: 500; }
+.lesson-nav { display:flex; width:fit-content; gap:4px; margin:0 0 20px; padding:3px; border:1px solid var(--rule); border-radius:12px; background:#fffef9; }
+.lesson-nav a { display:grid; place-items:center; min-height:42px; padding:5px 14px; border-radius:9px; font-size:.94rem; text-decoration:none; font-weight:650; }
+.lesson-nav a[aria-current=page] { background:var(--green); color:white; }
+h1, h2 { margin: 0; line-height: 1.2; letter-spacing: -.045em; }
+h1 { font-size: clamp(2rem, 4.6vw, 3.25rem); }
+h2 { font-size: 1.25rem; }
+.lesson { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.panel { min-width: 0; padding: clamp(14px, 2.2vw, 22px); border: 1px solid #d5dbcf; border-radius: 22px; background: #fffef9; }
+.reference h2 { margin: 10px 0 18px; }
+button { min-height: 44px; padding: 8px 14px; border: 0; border-radius: 11px; font: inherit; font-weight: 680; background: var(--green); color: white; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 3px solid #248366; outline-offset: 3px; }
+#demo { display: block; width: 100%; aspect-ratio: 700 / 466; object-fit: contain; border-radius: 12px; background: #f0f1ed; }
+.play-controls, .practice-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.play-controls { margin: 10px 0 4px; }
+.play-controls > #play { flex: 1; }
+.seek-controls { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 12px; }
+.seek-controls button { padding: 6px 10px; font-size: .875rem; }
+#pose { background: #e7efe6; color: var(--ink); }
+.speed { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 12px; background: #edf0e8; }
+.speed button, .text-button { padding: 8px 10px; font-size: .875rem; background: transparent; color: var(--muted); }
+.speed button[aria-pressed="true"] { color: white; background: var(--green); }
+.text-button { text-decoration: underline; text-underline-offset: 3px; }
+#form-hint { margin: 0 0 8px; }
+a { color: var(--green); text-underline-offset: 3px; }
+.source, footer { font-size: .875rem; }
+.source { margin: 10px 0 0; color: var(--muted); }
+.practice-heading { margin-bottom: 12px; }
+#camera { font-size: .94rem; }
+.preview { position: relative; isolation: isolate; height: clamp(230px, 34svh, 350px); overflow: hidden; border-radius: 14px; background: #213e34; color: white; }
+#preview { display: block; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.hand-guide { position: absolute; inset: 10% 25%; border: 2px dashed #ffffffbf; border-radius: 20px; pointer-events: none; }
+#preview[hidden] + .hand-guide, [hidden] { display: none !important; }
+#status { position: absolute; z-index: 1; left: 7%; right: 7%; top: 50%; transform: translateY(-50%); margin: 0; padding: 12px; color: white; background: #213e34eb; border-radius: 12px; text-align: center; font-weight: 600; white-space: pre-line; }
+.comparison { display: grid; grid-template-columns: 1fr 1fr; margin: 12px 0 0; padding: 10px 0; background: #edf2e9; border-radius: 12px; }
+.comparison > div { text-align: center; }
+.comparison > div + div { border-left: 1px solid #bccbbb; }
+.comparison span { display: block; font-size: .875rem; color: var(--muted); }
+.comparison strong, .comparison output { display: block; color: var(--ink); font-weight: 730; font-size: 2rem; line-height: 1.17; font-variant-numeric: tabular-nums; }
+#feedback, #demo-error { margin: 9px 1px; font-size: .94rem; }
+#retry { width: 100%; background: #e3eee3; color: #1a4d3c; }
+footer { margin: 18px 3px 0; color: var(--muted); }
+footer p { margin: 5px 0; }
+@media (max-width: 680px) {
+  .lesson { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  header { margin-bottom: 14px; }
+  .brand { margin-bottom: 8px; }
+  .reference h2 { margin: 0 0 10px; }
+  .preview { height: clamp(220px, 34svh, 345px); }
+}

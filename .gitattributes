@@ -1,0 +1,2 @@
+# Preserve model/runtime bytes and checksum fixtures on Windows and other hosts.
+* -text

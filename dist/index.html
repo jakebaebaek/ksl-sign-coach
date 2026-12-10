@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f2e9">
+  <meta name="apple-mobile-web-app-title" content="손으로 말하기">
+  <title>숫자 5 따라 하기 · 손으로 말하기</title>
+  <link rel="stylesheet" href="./coach.css">
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">손으로 말하기 <span>한국수어 연습실</span></p>
+      <nav class="lesson-nav" aria-label="연습 선택"><a href="./index.html" aria-current="page">숫자 연습</a><a href="./location.html">장소 질문 연습</a></nav>
+      <h1>숫자 5 따라 하기</h1>
+    </header>
+    <div class="lesson">
+      <section class="panel reference" aria-labelledby="reference-title">
+        <h2 id="reference-title">한국수어 시범</h2>
+        <div class="player">
+          <video id="demo" src="./media/digit-5.mp4?v=6" muted playsinline preload="auto" controlslist="nodownload" aria-label="국립국어원에서 촬영한 한국수어 다섯 시범" aria-describedby="form-hint"></video>
+        </div>
+        <div class="play-controls">
+          <button type="button" id="play">시범 재생</button>
+          <div class="speed" role="group" aria-label="시범 재생 속도">
+            <button type="button" id="slow" aria-pressed="true">느리게 0.5×</button>
+            <button type="button" id="normal" aria-pressed="false">보통 1×</button>
+          </div>
+        </div>
+        <div class="seek-controls">
+          <button type="button" id="pose" disabled>완성 자세 보기</button>
+          <button type="button" id="replay" class="text-button">처음부터 보기</button>
+        </div>
+        <p id="demo-error" role="status" hidden>시범 영상을 재생하지 못했어요. 아래 한국수어사전 링크에서 볼 수 있어요.</p>
+        <p id="form-hint">오른손을 가슴 앞에 올려 손등이 자신을 향하게 해요. 네 손가락을 접고 엄지만 옆으로 펴 보세요.</p>
+        <p class="source">영상 출처 · <a href="https://sldict.korean.go.kr/front/sign/signContentsView.do?origin_no=11055&amp;top_category=CTE" target="_blank" rel="noopener">국립국어원 한국수어사전 「다섯, 오」</a><br><a href="https://creativecommons.org/licenses/by-nc-nd/2.0/kr/deed.ko" target="_blank" rel="license noopener">저작자표시·비영리·변경금지 2.0 대한민국</a></p>
+      </section>
+      <section class="panel practice" aria-labelledby="practice-title">
+        <div class="practice-heading"><h2 id="practice-title">내 손으로 연습</h2><button id="camera" type="button">카메라 켜기</button></div>
+        <div class="preview" role="group" aria-label="전면 카메라 미리보기">
+          <p id="status" role="status">카메라를 켜고
+손을 보여주세요.</p>
+          <video id="preview" playsinline muted autoplay hidden></video>
+          <div class="hand-guide" aria-hidden="true"></div>
+        </div>
+        <div class="comparison" aria-label="목표와 실시간 인식 결과">
+          <div><span>목표 숫자</span><strong id="goal">5</strong></div>
+          <div><span>인식한 숫자</span><output id="result" aria-live="off">—</output></div>
+        </div>
+        <p id="feedback" role="status">카메라를 켜면 인식한 숫자가 여기에 표시돼요.</p>
+        <button id="retry" type="button" disabled>다시 연습하기</button>
+      </section>
+    </div>
+    <footer>
+      <p>두 손이 보이면 오른손으로 인식된 손을 사용해요. 숫자 이외의 손동작도 1~10으로 표시될 수 있어요.</p>
+      <p>학습 데이터 · <a href="https://www.aihub.or.kr/aihubdata/data/view.do?dataSetSn=103">한국지능정보사회진흥원(NIA) AI Hub 수어 영상</a></p>
+    </footer>
+  </main>
+  <script>
+    const button = document.querySelector('#camera');
+    const video = document.querySelector('#preview');
+    const status = document.querySelector('#status');
+    const result = document.querySelector('#result');
+    const feedback = document.querySelector('#feedback');
+    const goal = document.querySelector('#goal').textContent;
+    const retry = document.querySelector('#retry');
+    const demo = document.querySelector('#demo');
+    const play = document.querySelector('#play');
+    const replay = document.querySelector('#replay');
+    const pose = document.querySelector('#pose');
+    const slow = document.querySelector('#slow');
+    const normal = document.querySelector('#normal');
+    const demoError = document.querySelector('#demo-error');
+    let rate = 0.5;
+    const heldPoseTime = 1.65;
+    let startFromBeginning = true;
+    function setSpeed(value) {
+      rate = value;
+      demo.defaultPlaybackRate = rate;
+      demo.playbackRate = rate;
+      slow.setAttribute('aria-pressed', String(rate === 0.5));
+      normal.setAttribute('aria-pressed', String(rate === 1));
+    }
+    setSpeed(0.5);
+    slow.addEventListener('click', () => setSpeed(0.5));
+    normal.addEventListener('click', () => setSpeed(1));
+    function pauseAtPose() {
+      demo.pause();
+      demo.currentTime = heldPoseTime;
+      startFromBeginning = true;
+    }
+    function onDemoReady() {
+      setSpeed(rate);
+      pose.disabled = false;
+      if (startFromBeginning && demo.paused) pauseAtPose();
+    }
+    pose.addEventListener('click', pauseAtPose);
+    demo.addEventListener('loadedmetadata', onDemoReady);
+    if (demo.readyState >= 1) onDemoReady();
+    async function playDemo(fromStart) {
+      try {
+        if (fromStart || startFromBeginning || demo.ended) demo.currentTime = 0;
+        startFromBeginning = false;
+        await demo.play();
+        demoError.hidden = true;
+      } catch (error) {
+        if (error.name !== 'AbortError') demoError.hidden = false;
+      }
+    }
+    play.addEventListener('click', () => {
+      if (demo.paused || demo.ended) return playDemo(false);
+      demo.pause();
+    });
+    replay.addEventListener('click', () => playDemo(true));
+    demo.addEventListener('play', () => { play.textContent = '일시정지'; });
+    demo.addEventListener('pause', () => { play.textContent = '시범 재생'; });
+    demo.addEventListener('ended', () => { play.textContent = '다시 재생'; });
+    demo.addEventListener('error', () => {
+      demoError.hidden = false;
+      pose.disabled = true;
+    });
+
+    let stream = null;
+    let request = 0;
+    let classifier;
+    let candidate = '';
+    let repeats = 0;
+    let inferenceStopped = false;
+
+    function showResult(value, hint) {
+      if (result.textContent !== value) result.textContent = value;
+      if (!hint) {
+        if (value === '—') hint = '점선 안에서 손 모양을 잠시 유지해 보세요.';
+        else if (value === goal) hint = '5로 인식했어요. 목표 숫자와 같아요.';
+        else hint = '지금 보인 숫자는 ' + value + '. 시범과 엄지 방향을 비교해 보세요.';
+      }
+      if (feedback.textContent !== hint) feedback.textContent = hint;
+    }
+
+    function resetAttempt() {
+      candidate = '';
+      repeats = 0;
+      showResult('—');
+    }
+    retry.addEventListener('click', () => {
+      if (!stream || retry.disabled) return;
+      resetAttempt();
+      if (inferenceStopped) void startClassification(request);
+    });
+
+    async function startClassification(current) {
+      inferenceStopped = false;
+      retry.disabled = true;
+      status.hidden = true;
+      showResult('—', '인식 모델을 불러오고 있어요.');
+      try {
+        classifier ??= import('./vision/digits.mjs?v=20261126')
+          .then(module => module.loadDigitClassifier())
+          .catch(error => {
+            classifier = undefined;
+            throw error;
+          });
+        const predict = await classifier;
+        if (current !== request) return;
+        resetAttempt();
+        retry.disabled = false;
+        let lastTime = -1;
+        let lastTick = 0;
+        function tick(now) {
+          if (current !== request) return;
+          if (video.readyState >= 2 && video.currentTime !== lastTime && now - lastTick >= 100) {
+            lastTime = video.currentTime;
+            lastTick = now;
+            try {
+              const label = predict(video, now);
+              repeats = label === candidate ? repeats + 1 : 1;
+              candidate = label;
+              showResult(label && repeats >= 3 ? label : '—');
+            } catch (error) {
+              console.error(error);
+              inferenceStopped = true;
+              showResult('—', '다시 연습하기를 누르면 인식을 다시 시작해요.');
+              status.hidden = false;
+              status.textContent = '인식을 계속할 수 없어요.\n다시 연습하기를 눌러 주세요.';
+              return;
+            }
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      } catch (error) {
+        console.error(error);
+        if (current === request) {
+          inferenceStopped = true;
+          retry.disabled = false;
+          showResult('—', '연결을 확인하고 다시 연습하기를 눌러 주세요.');
+          status.hidden = false;
+          status.textContent = '인식 모델을 불러오지 못했어요.\n인터넷 연결을 확인해 주세요.';
+        }
+      }
+    }
+
+    function stopCamera(message = '카메라가 꺼졌어요.\n카메라 켜기를 눌러 다시 시작하세요.') {
+      request += 1;
+      const previous = stream;
+      stream = null;
+      previous?.getTracks().forEach(track => track.stop());
+      video.srcObject = null;
+      video.hidden = true;
+      retry.disabled = true;
+      inferenceStopped = false;
+      showResult('—', '카메라를 켜면 인식한 숫자가 여기에 표시돼요.');
+      status.hidden = false;
+      button.disabled = false;
+      button.textContent = '카메라 켜기';
+      status.textContent = message;
+    }
+
+    button.addEventListener('click', async () => {
+      if (stream) {
+        stopCamera();
+        return;
+      }
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        status.textContent = 'Safari에서 HTTPS 주소를 열어 카메라를 사용하세요.';
+        return;
+      }
+      const current = ++request;
+      button.disabled = true;
+      status.hidden = false;
+      status.textContent = '카메라 사용을 허용해 주세요.\n허용하면 손을 보여주세요.';
+      try {
+        const camera = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { exact: 'user' } },
+          audio: false,
+        });
+        if (current !== request) {
+          camera.getTracks().forEach(track => track.stop());
+          return;
+        }
+        stream = camera;
+        camera.getVideoTracks().forEach(track => track.addEventListener('ended', () => {
+          if (stream === camera) stopCamera('카메라 연결이 끊겼어요. 버튼을 눌러 다시 켜세요.');
+        }));
+        video.srcObject = camera;
+        video.hidden = false;
+        status.hidden = true;
+        await video.play();
+        if (current !== request) return;
+        button.textContent = '카메라 끄기';
+        status.textContent = '점선 안에 손을 비춰보세요.';
+        void startClassification(current);
+      } catch (error) {
+        if (current !== request) return;
+        const message = error.name === 'NotAllowedError'
+          ? '카메라 접근이 차단됐어요.\n브라우저의 카메라 권한을 허용한 뒤 다시 켜 주세요.'
+          : ['NotFoundError', 'OverconstrainedError'].includes(error.name)
+            ? '전면 카메라를 찾지 못했어요.\n전면 카메라가 있는 기기에서 다시 열어 주세요.'
+            : '카메라를 열지 못했어요.\n다른 앱의 카메라 사용을 종료한 뒤 다시 켜 주세요.';
+        stopCamera(message);
+      } finally {
+        if (current === request) button.disabled = false;
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      demo.pause();
+      stopCamera();
+    });
+  </script>
+</body>
+</html>
